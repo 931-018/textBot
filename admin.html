@@ -679,6 +679,10 @@ img,svg,canvas{max-width:100%}
 <!-- CONFIRM MODAL -->
 <div class="modal-overlay" id="confirmModal"><div class="modal"><div class="modal-head"><h3 id="modalTitle">Підтвердження</h3><p id="modalText">—</p></div><div class="modal-body"><div class="notice">Критичні дії завжди потребують підтвердження.</div></div><div class="modal-foot"><button class="btn secondary" onclick="closeConfirm()">Скасувати</button><button class="btn danger" onclick="confirmAction()">Підтвердити</button></div></div></div>
 <div class="toast" id="toast">Готово</div>
+<script id="tbp-calendar-core">
+window.tbpISODate=function(value){const s=String(value??'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})(?:T.*)?$/.exec(s);if(!m){const d=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s);if(d)m=[d[0],d[3],d[2],d[1]];}if(!m)return '';const [y,mo,d]=m.slice(1).map(Number);const t=new Date(Date.UTC(y,mo-1,d));return t.getUTCFullYear()===y&&t.getUTCMonth()===mo-1&&t.getUTCDate()===d?m.slice(1).join('-'):'';};
+window.tbpCalendarDays=function(value,today=new Date()){const iso=tbpISODate(value);if(!iso)return null;return Math.round((Date.parse(iso+'T00:00:00Z')-Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()))/86400000);};
+</script>
 <script>
 const clients={};
 let guestSeq=1;
@@ -782,7 +786,7 @@ function currencyMetric(g){
  return `<span class="tbp-multi-metric">${shown.map(c=>`<b>${fmtMoney(Number(g?.[c]||0),c)}</b>`).join('')}</span>`;
 }
 function parseDeadline(s){if(!s||s==='—')return null;let m=s.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),23,59,59);if(/^\d{4}-\d{2}-\d{2}$/.test(s)){const [y,mo,d]=s.split('-').map(Number);return new Date(y,mo-1,d,23,59,59)}return null}
-function deadlineMeta(s){const d=parseDeadline(s);if(!d)return {text:'Без дедлайну',cls:'ok',days:null};const now=new Date();now.setHours(0,0,0,0);const days=Math.ceil((d-now)/86400000);if(days<0)return{text:`прострочено ${Math.abs(days)} дн.`,cls:'urgent',days};if(days===0)return{text:'сьогодні',cls:'urgent',days};if(days===1)return{text:'1 день',cls:'urgent',days};if(days<=3)return{text:`${days} дні`,cls:'soon',days};return{text:`${days} днів`,cls:'ok',days}}
+function deadlineMeta(s){const d=parseDeadline(s);if(!d)return {text:'Без дедлайну',cls:'ok',days:null};const now=new Date();now.setHours(0,0,0,0);const days=tbpCalendarDays(s);if(days===null)return {text:"Без дедлайну",cls:"ok",days:null};if(days<0)return{text:`прострочено ${Math.abs(days)} дн.`,cls:'urgent',days};if(days===0)return{text:'сьогодні',cls:'urgent',days};if(days===1)return{text:'1 день',cls:'urgent',days};if(days<=3)return{text:`${days} дні`,cls:'soon',days};return{text:`${days} днів`,cls:'ok',days}}
 function deadlineBadge(s){const x=deadlineMeta(s);return `<span class="deadline-left ${x.cls}">${x.text}</span>`}
 function goOrders(filter='new'){
   switchView('orders');
@@ -1590,7 +1594,7 @@ window.supabase={createClient};
     profiles.forEach(p=>{const id=String(p.id);clients[id]={id,name:htmlSafe(p.fullName||'Без імені'),rawName:String(p.fullName||''),login:htmlSafe(p.login||''),rawLogin:String(p.login||''),contact:htmlSafe(p.contact||''),rawContact:String(p.contact||''),ref:htmlSafe(p.referralCode||''),rawRef:String(p.referralCode||''),level:levelOf(p),balance:asNumber(p.balance),completed:asNumber(p.completed),joined:dateText(p.createdAt),createdAt:String(p.createdAt||''),activity:timeText(p.createdAt),referredBy:p.referredBy||null,blocked:!!p.blockedAt,referrals:[],events:activities.filter(a=>a.userId===p.id).map(a=>[activityLabel(a.action),htmlSafe(JSON.stringify(a.details||{})),timeText(a.createdAt)])}});
     pseudoProfiles.forEach(p=>{const rawId=String(p.id),id='pseudo:'+rawId;clients[id]={id,pseudoId:rawId,isPseudo:true,name:htmlSafe(p.fullName||'Без імені'),rawName:String(p.fullName||''),login:'Без кабінету',rawLogin:'',contact:htmlSafe(p.contact||''),rawContact:String(p.contact||''),ref:'—',rawRef:'',level:'PSEUDO',balance:0,completed:0,joined:dateText(p.createdAt),createdAt:String(p.createdAt||''),activity:timeText(p.updatedAt||p.createdAt),referredBy:null,blocked:false,referrals:[],events:[],note:String(p.note||'')}});
     Object.values(clients).forEach(c=>{if(c.referredBy&&clients[c.referredBy])clients[c.referredBy].referrals.push(c.id)});
-    orders=(Array.isArray(snapshot?.orders)?snapshot.orders:[]).map(row=>{const f=row.form&&typeof row.form==='object'?row.form:{};const rawType=String(f.type||'Без типу'),rawTopic=String(f.topic||'Без теми'),rawDetails=String(f.notes||''),rawContact=String(f.contact||row.guestContact||'');return {id:String(row.id),number:htmlSafe(row.number||'—'),client:row.userId||(row.pseudoClientId?'pseudo:'+row.pseudoClientId:''),pseudoClientId:row.pseudoClientId||null,guestName:htmlSafe(row.guestName||f.fullName||''),rawGuestName:String(row.guestName||f.fullName||''),guestContact:htmlSafe(row.guestContact||rawContact),rawGuestContact:String(row.guestContact||rawContact),type:htmlSafe(rawType),rawType,topic:htmlSafe(rawTopic),rawTopic,details:htmlSafe(rawDetails),rawDetails,manualClientId:String(f.manualClientId||''),subject:String(f.subject||''),volume:String(f.volume||''),university:String(f.university||''),contact:htmlSafe(rawContact),rawContact,status:String(row.status||'submitted'),progress:asNumber(row.progress),payment:String(row.paymentStatus||'unpaid'),price:row.price==null?0:asNumber(row.price),discount:asNumber(row.discount),currency:String(row.currency||'UAH'),rate:asNumber(row.rate,1),date:dateText(row.createdAt),createdAt:row.createdAt,paidAt:row.paidAt,updatedAt:row.updatedAt,deadline:String(row.deadline||f.deadline||'—'),workDeadline:String(row.workDeadline||''),paidAmount:asNumber(row.paidAmount),privateQuoteAmount:row.privateQuoteAmount==null?null:asNumber(row.privateQuoteAmount),privateQuoteCurrency:String(row.privateQuoteCurrency||'UAH'),privateQuoteRate:asNumber(row.privateQuoteRate,1),adminWorkspace:row.adminWorkspace||{data:{},closed:false},files:Array.isArray(row.files)?row.files.length:0,fileItems:Array.isArray(row.files)?row.files:[],bonusPercent:f.useBonuses?asNumber(f.bonusAmount):0,bonusUsed:asNumber(row.bonusUsed),message:String(row.clientMessage||''),note:String(row.adminNote||''),history:Array.isArray(row.history)?row.history:[],source:String(row.source||'client')}});
+    orders=(Array.isArray(snapshot?.orders)?snapshot.orders:[]).map(row=>{const f=row.form&&typeof row.form==='object'?row.form:{};const rawType=String(f.type||'Без типу'),rawTopic=String(f.topic||'Без теми'),rawDetails=String(f.notes||''),rawContact=String(f.contact||row.guestContact||'');return {id:String(row.id),number:htmlSafe(row.number||'—'),client:row.userId||(row.pseudoClientId?'pseudo:'+row.pseudoClientId:''),pseudoClientId:row.pseudoClientId||null,guestName:htmlSafe(row.guestName||f.fullName||''),rawGuestName:String(row.guestName||f.fullName||''),guestContact:htmlSafe(row.guestContact||rawContact),rawGuestContact:String(row.guestContact||rawContact),type:htmlSafe(rawType),rawType,topic:htmlSafe(rawTopic),rawTopic,details:htmlSafe(rawDetails),rawDetails,manualClientId:String(f.manualClientId||''),subject:String(f.subject||''),volume:String(f.volume||''),university:String(f.university||''),contact:htmlSafe(rawContact),rawContact,status:String(row.status||'submitted'),progress:asNumber(row.progress),payment:String(row.paymentStatus||'unpaid'),price:row.price==null?0:asNumber(row.price),discount:asNumber(row.discount),currency:String(row.currency||'UAH'),rate:asNumber(row.rate,1),date:dateText(row.createdAt),createdAt:row.createdAt,paidAt:row.paidAt,updatedAt:row.updatedAt,deadline:tbpISODate(row.deadline)||(!Object.prototype.hasOwnProperty.call(row,"deadline")?tbpISODate(f.deadline):"")||"—",workDeadline:tbpISODate(row.workDeadline),paidAmount:asNumber(row.paidAmount),privateQuoteAmount:row.privateQuoteAmount==null?null:asNumber(row.privateQuoteAmount),privateQuoteCurrency:String(row.privateQuoteCurrency||'UAH'),privateQuoteRate:asNumber(row.privateQuoteRate,1),adminWorkspace:row.adminWorkspace||{data:{},closed:false},files:Array.isArray(row.files)?row.files.length:0,fileItems:Array.isArray(row.files)?row.files:[],bonusPercent:f.useBonuses?asNumber(f.bonusAmount):0,bonusUsed:asNumber(row.bonusUsed),message:String(row.clientMessage||''),note:String(row.adminNote||''),history:Array.isArray(row.history)?row.history:[],source:String(row.source||'client')}});
     accounts=(Array.isArray(snapshot?.paymentAccounts)?snapshot.paymentAccounts:[]).map(a=>({id:String(a.id),label:htmlSafe(a.label||''),currency:String(a.currency||'UAH'),number:htmlSafe(a.details||''),rawNumber:String(a.details||''),note:htmlSafe(a.note||''),rawNote:String(a.note||''),active:a.is_active!==false}));
     payoutRows=Array.isArray(snapshot?.payouts)?snapshot.payouts:[];
     const settings=snapshot?.settings||{};if(settings.maxBonus!=null)LOYALTY.maxBonus=asNumber(settings.maxBonus,90);if(settings.minWithdraw!=null)LOYALTY.minWithdraw=asNumber(settings.minWithdraw,350);if(settings.welcome!=null)LOYALTY.welcome=asNumber(settings.welcome,100);if(settings.bonusRate!=null)LOYALTY.bonusRate=asNumber(settings.bonusRate,1);if(settings.referral!=null)LOYALTY.referral=asNumber(settings.referral,10);if(settings.maxFiles!=null)LOYALTY.maxFiles=asNumber(settings.maxFiles,8);if(settings.refDigits!=null)LOYALTY.refDigits=asNumber(settings.refDigits,5);if(settings.fx){FX_RATES.USD=asNumber(settings.fx.USD,FX_RATES.USD);FX_RATES.EUR=asNumber(settings.fx.EUR,FX_RATES.EUR);FX_RATES.PLN=asNumber(settings.fx.PLN,FX_RATES.PLN)}
@@ -1624,7 +1628,7 @@ window.supabase={createClient};
     realtimeChannel.subscribe(status=>{if(status==='SUBSCRIBED')setSync('Синхронізовано');if(status==='CHANNEL_ERROR')setSync('Realtime недоступний','error')});
   }
   async function mutate(task,success,after){
-    setSync('Збереження…','loading');try{await task();await loadSnapshot({silent:true});if(typeof after==='function')after();showToast(success);return true}catch(err){setSync('Помилка','error');showToast(friendly(err));return false}
+    setSync('Збереження…','loading');try{await task();await loadSnapshot({silent:true,forceFresh:true});if(typeof after==='function')after();showToast(success);return true}catch(err){setSync('Помилка','error');showToast(friendly(err));return false}
   }
   function isoDeadline(value){if(!value||value==='—')return null;if(/^\d{4}-\d{2}-\d{2}$/.test(value))return value;const m=String(value).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);return m?`${m[3]}-${m[2]}-${m[1]}`:null}
   function decorateControls(){
@@ -1796,7 +1800,7 @@ window.supabase={createClient};
   const price=Number($('wPrice')?.value)||0,discount=Math.max(0,Number($('wDiscount')?.value)||0);
   const discounted=Math.max(0,price-discount);
   const balance=Math.max(0,Number(c?.balance||0)+Number(o?.bonusUsed||0));
-  const orderLimit=Math.floor(discounted*rate*.9+1e-9);
+  const orderLimit=Math.floor(discounted*rate*Math.max(0,Math.min(90,Number(LOYALTY.maxBonus)||0))/100+1e-9);
   return {max:Math.max(0,Math.min(Math.floor(balance),orderLimit)),balance,orderLimit,rate,discounted,currency,price,discount};
  }
  function refreshWork(){const state=maxBonus(),input=$('wBonus'),enabled=$('wBonusEnabled')?.checked;
@@ -1812,8 +1816,8 @@ window.supabase={createClient};
   $('wProgressValue').textContent=$('wProgress').value+'%';
   $('wBonusValue').textContent=`${enabled?raw:0} бонусів`;
   $('tbpBonusSummary').textContent=`${enabled?raw:0} бонусів · ліміт ${state.max} ▾`;
-  $('tbpBonusLimit').textContent=`Доступно: ${Math.floor(state.balance)} бонусів. Межа 90% після знижки: ${state.orderLimit} бонусів. Можна використати до ${state.max} бонусів.`;
-  const error=$('tbpBonusError');error.hidden=!enabled||valid;error.textContent=valid?'':`Введи ціле число від 0 до ${state.max}. Більше 90% вартості або доступного балансу використати не можна.`;
+  $('tbpBonusLimit').textContent=`Доступно: ${Math.floor(state.balance)} бонусів. Межа ${LOYALTY.maxBonus}% після знижки: ${state.orderLimit} бонусів. Можна використати до ${state.max} бонусів.`;
+  const error=$('tbpBonusError');error.hidden=!enabled||valid;error.textContent=valid?'':`Введи ціле число від 0 до ${state.max}. Більше встановленого ліміту або доступного балансу використати не можна.`;
   input.setAttribute('aria-invalid',String(enabled&&!valid));
   $('previewOld').textContent=state.discount>0?fmtMoney(state.price,state.currency):'Базова ціна';
   $('previewDiscount').textContent=state.discount>0?`Знижка −${fmtMoney(state.discount,state.currency)}`:'Без знижки';
@@ -2144,7 +2148,7 @@ window.supabase={createClient};
  function deadlineView(value){
    const d=parseDeadlineValue(value);if(!d)return null;
    const today=new Date();today.setHours(0,0,0,0);d.setHours(0,0,0,0);
-   const days=Math.round((d-today)/DAY);
+   const days=tbpCalendarDays(value);if(days===null)return null;
    if(days<0)return {days,cls:'is-overdue',label:`Прострочено на ${Math.abs(days)} ${dayWord(Math.abs(days))}`,badge:`−${Math.abs(days)}`,fill:100};
    if(days===0)return {days,cls:'is-today',label:'Дедлайн сьогодні',badge:'!',fill:100};
    let cls='is-safe';if(days<=3)cls='is-urgent';else if(days<=10)cls='is-soon';
@@ -2702,7 +2706,7 @@ window.supabase={createClient};
  const ui=document.createElement('section');ui.id='tbpSimpleOrderPanel';ui.className='tbp-simple-order';ui.setAttribute('aria-label','Управління замовленням');
  ui.innerHTML=`<div class="tbp-simple-intro"><strong id="tbpSimpleClient">Клієнт</strong><span id="tbpSimpleContext">Дані замовлення</span></div>
  <div class="tbp-simple-card"><div class="tbp-simple-head"><h3>Дедлайн і ціна</h3><small>Приватні зміни зберігаються автоматично</small></div>
-  <div class="tbp-simple-fields"><div><div class="field" id="tbpSimpleDateSlot"><label for="wPrivateDeadline">Дедлайн</label></div><div class="tbp-simple-datum" id="tbpSimplePublishedDeadline"></div></div>
+  <div class="tbp-simple-fields"><div><div class="field" id="tbpSimpleDateSlot"><label for="wPrivateDeadline">Дедлайн клієнта</label></div><div class="tbp-simple-datum" id="tbpSimplePublishedDeadline"></div></div>
   <div><div class="tbp-simple-price-field"><div class="field" id="tbpSimplePriceSlot"><label for="wPrice">Базова ціна</label></div><div class="field" id="tbpSimpleCurrencySlot"><label for="wCurrency">Валюта</label></div></div><div class="tbp-simple-datum" id="tbpSimplePublishedPrice"></div></div></div>
  </div>
  <div class="tbp-simple-card"><div class="tbp-simple-head"><h3>Виконання</h3><small>Етап і прогрес</small></div>
@@ -3049,7 +3053,7 @@ window.supabase={createClient};
     payment:d.payment||o.payment,paidAmount:d.paidAmount==null?o.paidAmount:Number(d.paidAmount),
     bonusUsed:d.bonusUsed==null?o.bonusUsed:Number(d.bonusUsed),
     message:d.clientMessage===undefined?o.message:String(d.clientMessage),
-    workDeadline:d.workDeadline??o.workDeadline};
+    workDeadline:tbpISODate(d.clientDeadline??d.workDeadline)||tbpISODate(o.deadline)};
  };
  function fmt(v,ccy){return typeof fmtMoney==='function'?fmtMoney(num(v),ccy||'UAH'):(num(v).toFixed(2)+' '+(ccy||'UAH'));}
  const amount=o=>Math.max(0,num(o.price)-num(o.discount)-num(o.bonusUsed)/(Number(o.rate)||1));
@@ -3094,13 +3098,13 @@ window.supabase={createClient};
  $('tbpRefreshWork').addEventListener('click',async()=>{const b=$('tbpRefreshWork');b.disabled=true;
    try{await bridge.loadSnapshot();showToast('Список оновлено')}catch(e){showToast('Не вдалося оновити: '+(e.message||'помилка'))}finally{b.disabled=false}
  });
- function dateNumber(s){const d=Date.parse(String(s||''));return Number.isFinite(d)?d:Number.MAX_SAFE_INTEGER}
+ function dateNumber(s){const d=Date.parse(tbpISODate(s)||String(s||''));return Number.isFinite(d)?d:Number.MAX_SAFE_INTEGER}
  function card(o){const x=effective(o),d=read(o),total=amount(x),paid=x.payment==='paid'?total:x.payment==='partial'?num(x.paidAmount):0;
    const progress=Math.max(0,Math.min(100,Math.round(num(x.progress))));
    return `<article class="tbp-work-rich tbp-work-v4" role="button" tabindex="0" data-work-id="${esc(o.id)}" onclick="openWork('${esc(o.id)}')" onkeydown="if(event.key==='Enter')openWork('${esc(o.id)}')">
     <div class="tbp-wr-top"><span class="tbp-work-kicker">${esc(o.number)} · ${esc(o.type)}</span><span class="tbp-wr-status">${bucket(o)==='archive'?'<span class="tbp-private-tag">В архіві</span>':''}${statusHTML(x.status)}${Object.keys(d.data||{}).length?'<span class="tbp-private-tag">Внутрішні дані</span>':''}</span></div>
     <h3>${esc(clientName(o))}</h3><p class="tbp-wr-topic">${esc(o.topic)}</p>
-    <div class="tbp-wr-dates"><div><small>Мій дедлайн</small><strong>${esc(x.workDeadline||'Не встановлено')}</strong></div><div><small>Дедлайн клієнта</small><strong>${esc(o.deadline||'—')}</strong></div></div>
+    <div class="tbp-wr-dates"><div><small>Запланований дедлайн</small><strong>${esc(x.workDeadline||'Не встановлено')}</strong></div><div><small>Дедлайн клієнта</small><strong>${esc(o.deadline||'—')}</strong></div></div>
     <div class="tbp-wr-progress"><span style="width:${progress}%"></span></div>
     <div class="tbp-wr-foot"><span>${payHTML(x.payment)} · ${progress}%</span><strong>${esc(fmt(total,x.currency))}</strong></div>
     ${x.payment==='partial'?`<div class="tbp-private-tag" style="grid-column:1/-1;font-size:11px;color:#d8ddcf">Оплачено ${esc(fmt(paid,x.currency))} · Залишок ${esc(fmt(Math.max(0,total-paid),x.currency))}</div>`:''}
@@ -3205,8 +3209,8 @@ window.supabase={createClient};
  function setPriceInfo(){const price=num(priceField.value);const final=Math.min(price,num(finalInput.value));const discount=Math.max(0,Math.round((price-final)*100)/100);
    discountField.value=String(discount);discountField.dispatchEvent(new Event('input',{bubbles:true}));
    discountInfo.textContent='Знижка: '+fmt(discount,currency.value);
-   const bonus=$('wBonusEnabled')?.checked?num($('wBonus').value)/(Number($('wRate').value)||1):0;
-   netLabel.textContent=fmt(Math.max(0,final-bonus),currency.value);
+   const o=orders.find(x=>x.id===currentWork),c=clients[o?.client],rate=currency.value==='UAH'?1:Number($('wRate').value);const raw=num($('wBonus').value);const enabled=$('wBonusEnabled')?.checked;const limit=Math.min(num(c?.balance)+num(o?.bonusUsed),Math.floor(final*rate*Math.max(0,Math.min(90,Number(LOYALTY.maxBonus)||0))/100+1e-9));const valid=Number.isFinite(rate)&&rate>0&&(!enabled||Number.isInteger(raw)&&raw<=limit);
+   netLabel.textContent=valid?fmt(Math.max(0,Math.round((final-(enabled?raw/rate:0)+Number.EPSILON)*100)/100),currency.value):'Перевір бонуси / курс';
  }
  function syncFromPrice(){finalInput.value=String(Math.max(0,num(priceField.value)-num(discountField.value)));setPriceInfo()}
  let lastBase=0,lastPayable=0;
@@ -3219,10 +3223,12 @@ window.supabase={createClient};
  });
  for(const id of ['wBonus','wBonusEnabled','wCurrency','wRate'])$(id)?.addEventListener('input',()=>setPriceInfo());
  currency.addEventListener('change',()=>setPriceInfo());
+ for(const id of ['wBonusEnabled','wRate','wBonus'])$(id)?.addEventListener('change',()=>setPriceInfo());
+ $('tbpUseMaxBonus')?.addEventListener('click',()=>{setPriceInfo();scheduleDraft().catch(()=>{});});
  const oldOpen=window.openWork;
  window.openWork=openWork=function(id){const result=oldOpen(id);const o=orders.find(x=>x.id===id);if(!o)return result;
    const x=effective(o),w=read(o),data=w.data||{};
-   $('wPrivateDeadline').value=String(x.workDeadline||o.deadline||'').slice(0,10);
+   $('wPrivateDeadline').value=tbpISODate(data.clientDeadline??data.workDeadline)||tbpISODate(o.deadline);
    priceField.value=String(x.price??0);currency.value=x.currency||'UAH';
    currency.dispatchEvent(new Event('change',{bubbles:true}));
    $('wRate').value=String(x.rate||1);
@@ -3246,16 +3252,18 @@ window.supabase={createClient};
    $('tbpSimpleClosedTag').textContent=paidArchive?'Автоматичний архів':w.closed?'У неоплачених':'';
    const res=$('tbpProgressResult');if(res)res.textContent='';
    // Preserve client-facing reference from the server, never compare against private draft.
-   $('tbpSimplePublishedPrice').textContent='У клієнта: '+fmt(num(o.price),o.currency);
-   $('tbpSimplePublishedDeadline').textContent='У клієнта: '+(o.deadline||'—');
+   $('tbpSimplePublishedPrice').textContent='У клієнта (базова): '+fmt(num(o.price),o.currency);
+   $('tbpSimplePublishedDeadline').textContent='У клієнта: '+(tbpISODate(o.deadline)||'—');$('wPrivateDeadline').setAttribute('aria-label','Дедлайн клієнта (після публікації)');
    return result;
  };
  function payload(){setPriceInfo();const price=num(priceField.value),net=num(finalInput.value),status=$('wStatus').value,payment=$('wPayment').value;
-   const c=currency.value,rate=c==='UAH'?1:Number($('wRate').value)||1;
+   const c=currency.value,rate=c==='UAH'?1:Number($('wRate').value);
+   for(const field of [priceField,finalInput,...(payment==='partial'?[$('wPaidAmount')]:[])]){const v=Number(field.value);if(field.value===''||!Number.isFinite(v)||v<0||Math.abs(v*100-Math.round(v*100))>1e-5)throw Error('Вкажи коректну суму (до двох знаків після коми).');}
+   if(!$('wPrivateDeadline').value && $('wPrivateDeadline').validity.badInput)throw Error('Некоректна дата');
    const partial=payment==='partial'?num($('wPaidAmount').value):0;
    if(net>price||price>9999999999||!Number.isFinite(rate)||rate<=0)throw Error('Перевір базову ціну та суму до оплати');
    if(payment==='partial'&&!(partial>0&&partial<net))throw Error('Часткова оплата має бути більшою за 0 і меншою за суму до оплати');
-   return {status,progress:Math.max(0,Math.min(100,Math.round(num($('wProgress').value)))),price,discount:Math.max(0,price-net),currency:c,rate,payment,paidAmount:payment==='paid'?net:partial,workDeadline:$('wPrivateDeadline').value||''};
+   return {status,progress:Math.max(0,Math.min(100,Math.round(num($('wProgress').value)))),price,discount:Math.max(0,price-net),currency:c,rate,payment,paidAmount:payment==='paid'?net:partial,workDeadline:tbpISODate($('wPrivateDeadline').value),clientDeadline:tbpISODate($('wPrivateDeadline').value)};
  }
  function result(text,error=false){const el=$('tbpPublicStatus');el.textContent=text;el.hidden=!text;el.classList.toggle('error',error)}
 
@@ -3373,7 +3381,7 @@ window.openWork=function(id){
     $('wPrice').value=String(d.price);$('tbpFinalToPay').value=String(Math.max(0,d.price-d.discount));
     $('wCurrency').value=d.currency;$('wRate').value=String(d.rate);
     $('wPayment').value=d.payment;$('wPaidAmount').value=String(d.paidAmount);
-    $('wPrivateDeadline').value=d.workDeadline;$('wNote').value=st.latest.note;
+    $('wPrivateDeadline').value=tbpISODate(d.clientDeadline??d.workDeadline);$('wNote').value=st.latest.note;
     $('wBonus').value=String(d.bonusUsed||0);$('wBonusEnabled').checked=!!d.bonusEnabled;
     $('wMessage').value=String(d.clientMessage||'');setPriceInfo();
   }
@@ -3396,28 +3404,33 @@ privateButton.addEventListener('click',()=>scheduleDraft(true).catch(()=>{}));
  const oldPublic=$('tbpSaveWork');const publicButton=oldPublic.cloneNode(true);publicButton.removeAttribute('onclick');oldPublic.replaceWith(publicButton);
  publicButton.addEventListener('click',async()=>{
    const o=orders.find(x=>x.id===currentWork);if(!o||savingPublic)return;
-   let d;try{d=payload()}catch(err){result(err.message,true);return}
+   let d;try{d=payload();if(!d.clientDeadline&&tbpISODate(o.deadline))throw Error('Вкажи новий дедлайн: порожнє поле не видаляє опубліковану дату.')}catch(err){result(err.message,true);return}
    const bonus=$('wBonusEnabled').checked?num($('wBonus').value):0;
-   const maxBonus=Math.floor(Math.max(0,d.price-d.discount)*d.rate*.9);
-   const client=clients[o.client];if(bonus>0&&(!client||bonus>maxBonus||bonus>num(client.balance)))return result('Перевір доступні бонуси клієнта.',true);
-   const actualNet=Math.max(0,d.price-d.discount-bonus/d.rate);
+   const maxBonus=Math.floor(Math.max(0,d.price-d.discount)*d.rate*Math.max(0,Math.min(90,Number(LOYALTY.maxBonus)||0))/100+1e-9);
+   const client=clients[o.client];if(bonus>0&&(!Number.isInteger(bonus)||!client||client.isPseudo||bonus>maxBonus||bonus>num(client.balance)+num(o.bonusUsed)))return result('Перевір доступні бонуси клієнта.',true);
+   const actualNet=Math.max(0,Math.round((d.price-d.discount-bonus/d.rate+Number.EPSILON)*100)/100);
    if(d.payment==='partial'&&!(d.paidAmount<actualNet))return result('Часткова оплата перевищує суму до оплати.',true);
    const rpcPayload={p_order_id:o.id,p_status:d.status,p_progress:d.progress,p_price:d.price,p_discount:d.discount,
      p_currency:d.currency,p_rate:d.rate,p_payment_status:d.payment,p_bonus_used:bonus,
-     p_deadline:d.workDeadline&&d.workDeadline!==String(o.deadline||'').slice(0,10)?d.workDeadline:null,
+     p_deadline:d.clientDeadline||null,
      p_client_message:$('wMessage').value,p_admin_note:null,p_paid_amount:d.payment==='paid'?actualNet:d.paidAmount,
      p_work_deadline:null,p_clear_work_deadline:false};
-   const save=async()=>{savingPublic=true;publicButton.disabled=true;result('Публікуємо для клієнта…');
+   const save=async()=>{if(savingPublic||String(currentWork)!==String(o.id))return;savingPublic=true;publicButton.disabled=true;const editor=$('workDrawer').querySelector('.drawer-body');if(editor)editor.inert=true;result('Публікуємо для клієнта…');
      try{
        await flushDraft(o.id);
        draftPaused=true;
        const saved=await bridge.rpc('admin_publish_order_workflow',{p_payload:rpcPayload});if(!saved?.id)throw Error('Збереження не підтверджене');
        draftStates.delete(o.id);
-       await bridge.loadSnapshot({silent:true});result('✓ Дані клієнта оновлено.');
-       if(orders.some(x=>x.id===o.id))window.openWork(o.id);
-       showToast('✓ Збережено для клієнта');
+       const expected=d.clientDeadline||tbpISODate(o.deadline);
+       const mismatch=row=>!row||(expected&&tbpISODate(row.deadline)!==expected)||Number(row.price)!==d.price||Number(row.discount)!==d.discount||Number(row.bonusUsed)!==bonus||String(row.paymentStatus)!==d.payment||String(row.currency)!==d.currency||Number(row.progress)!==d.progress||String(row.status)!==d.status||Math.abs(Number(row.paidAmount)-(d.payment==='paid'?actualNet:d.paidAmount))>.005;
+       const serverMismatch=mismatch(saved);
+       let fresh;try{fresh=await bridge.loadSnapshot({silent:true,forceFresh:true});}catch(err){result('Сервер прийняв зміни, але повторне читання не вдалося. Онови список перед повторним збереженням.',true);return;}
+       const row=fresh.orders.find(x=>String(x.id)===String(o.id));
+       if(String(currentWork)===String(o.id)&&$('workDrawer').classList.contains('open'))window.openWork(o.id);
+       if(serverMismatch||mismatch(row)){result('Сервер повернув інші дані (дата, ціна, бонуси або оплата). Перевір опубліковані значення.',true);showToast('Увага: серверні значення відрізняються');return;}
+       result('✓ Дані клієнта оновлено та перевірено.');showToast('✓ Збережено для клієнта');
      }catch(err){result('Помилка: '+(err.message||'невідомо'),true)}
-     finally{draftPaused=false;savingPublic=false;publicButton.disabled=false}
+     finally{draftPaused=false;savingPublic=false;publicButton.disabled=false;if(editor)editor.inert=false;}
    };
    if(d.status==='completed'&&o.status!=='completed')openConfirm('Завершити замовлення для клієнта?','Завершення буде видно клієнту й може нарахувати бонуси після оплати.',save);
    else save();
@@ -3999,7 +4012,6 @@ privateButton.addEventListener('click',()=>scheduleDraft(true).catch(()=>{}));
    const pairs=[['Вимоги та деталі',o.rawDetails||o.details],['Обсяг',o.volume],['Предмет',o.subject],['Навчальний заклад',o.university]];
    $('tbpBriefExtras').replaceChildren(...pairs.filter(([,value])=>String(value||'').trim()).map(([label,value])=>{const el=document.createElement('div');el.className='tbp-brief-part'+(label==='Вимоги та деталі'?' wide':'');const b=document.createElement('b');b.textContent=label;el.appendChild(b);el.appendChild(document.createTextNode(value));return el}));
    if(!$('tbpBriefExtras').children.length){$('tbpBriefExtras').innerHTML='<div class="tbp-brief-part">Додаткових вимог немає</div>'}
-   $('wNote').value=o.note||'';
    const manual=o.source==='manual'&&(!o.client||String(o.client).startsWith('pseudo:'));
    $('tbpManualIdEditor').hidden=!manual;
    if(manual){const sel=$('tbpWorkPseudoSelect');sel.innerHTML='<option value="">— Виберіть картку —</option>'+Object.values(clients).filter(c=>c.isPseudo).map(c=>`<option value="${esc(c.pseudoId)}">${esc(c.name)}</option>`).join('');sel.value=o.pseudoClientId||'';}
