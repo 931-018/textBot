@@ -516,14 +516,14 @@ img,svg,canvas{max-width:100%}
     </div>
     <nav class="nav">
       <div class="nav-section">Поточна робота</div>
-      <button class="navbtn active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z" stroke-width="1.7"/></svg>Огляд</button>
-      <button class="navbtn" data-view="orders"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h10v3h3v15H4V6h3V3Zm0 7h10M7 14h7" stroke-width="1.7" stroke-linecap="round"/></svg>Замовлення<span class="nav-count hot" id="newOrdersNav">2</span></button>
-      <button class="navbtn" data-view="worked"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19h16M6 16l3-5 3 2 4-7 2 3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>WORKED<span class="nav-count" id="workedNav">3</span></button>
-      <button class="navbtn" data-view="clients"><svg viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm9-2v6m3-3h-6" stroke-width="1.7" stroke-linecap="round"/></svg>Клієнти<span class="nav-count">4</span></button>
-      <button class="navbtn" data-view="finance"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18v12H3V6Zm3 3h4m6 6h2M8 18v2h8v-2" stroke-width="1.7" stroke-linecap="round"/></svg>Фінанси</button>
+      <button class="navbtn active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="nav-label">Огляд</span></button>
+      <button class="navbtn" data-view="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6"/></svg><span class="nav-label">Замовлення</span><span class="nav-count hot" id="newOrdersNav">2</span></button>
+      <button class="navbtn" data-view="worked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 19h16M6 16l3-5 3 2 4-7 2 3"/></svg><span class="nav-label">WORKED</span><span class="nav-count" id="workedNav">3</span></button>
+      <button class="navbtn" data-view="clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M19 8v6m-3-3h6"/><circle cx="9.5" cy="7" r="4"/></svg><span class="nav-label">Клієнти</span><span class="nav-count" id="tbpClientsNav">0</span></button>
+      <button class="navbtn" data-view="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 19h18M5 15l5-5 4 3 6-7M15 6h5v5"/></svg><span class="nav-label">Фінанси</span></button>
       <div class="nav-section">Історія & система</div>
-      <button class="navbtn" data-view="statistics"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3" stroke-width="1.7" stroke-linecap="round"/></svg>Статистика</button>
-      <button class="navbtn" data-view="settings"><svg viewBox="0 0 24 24" fill="none"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Zm7.4-3.5 1.6 1.2-2 3.5-1.9-.7a7.8 7.8 0 0 1-2 1.2L14.8 19h-4l-.3-1.8a7.8 7.8 0 0 1-2-1.2l-1.9.7-2-3.5L6.2 12A7.8 7.8 0 0 1 6 10l-1.6-1.2 2-3.5 1.9.7a7.8 7.8 0 0 1 2-1.2L10.8 3h4l.3 1.8a7.8 7.8 0 0 1 2 1.2l1.9-.7 2 3.5L19.4 10c.1.7.1 1.3 0 2Z" stroke-width="1.5"/></svg>Налаштування</button>
+      <button class="navbtn" data-view="statistics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3"/></svg><span class="nav-label">Статистика</span></button>
+      <button class="navbtn" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l.7 2.5 2 .9 2.3-1.3 2 3.5-1.9 1.8v2.9l1.9 1.8-2 3.5-2.3-1.3-2 .9L14 21h-4l-.7-2.8-2-.9L5 18.6l-2-3.5 1.9-1.8v-2.9L3 8.6l2-3.5 2.3 1.3 2-.9L10 3Z"/></svg><span class="nav-label">Налаштування</span></button>
     </nav>
   </aside>
 
@@ -1756,6 +1756,7 @@ window.supabase={createClient};
   const typeMatch=c=>clientTier==='account'?!c.isPseudo:clientTier==='pseudo'?!!c.isPseudo:(clientTier==='all'||clientTier==='new'||String(c.level||'').toUpperCase()===clientTier);
   const rows=base.filter(c=>typeMatch(c)&&[c.name,c.login,c.ref,c.contact].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
   const accountCount=all.filter(c=>!c.isPseudo).length,pseudoCount=all.filter(c=>c.isPseudo).length;
+  const navCount=$('tbpClientsNav');if(navCount)navCount.textContent=String(all.length);
   const total=$('tbpClientCount'),stats=$('tbpClientAdded');if(total)total.textContent=`Кабінетів: ${accountCount} · Псевдо: ${pseudoCount}`;
   if(stats)stats.textContent=`За вибраний період: ${periodRows.length}${clientTier==='new'&&period==='all'?' · Нові = останні 30 днів':''}`;
   grid.innerHTML=rows.length?rows.map(c=>{
@@ -2310,7 +2311,7 @@ window.supabase={createClient};
  'use strict';
  const $=id=>document.getElementById(id);
  const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const navText=(id,text)=>{const btn=document.querySelector(`.navbtn[data-view="${id}"]`);if(!btn)return;const node=[...btn.childNodes].find(x=>x.nodeType===Node.TEXT_NODE&&x.textContent.trim());if(node)node.textContent=text;else btn.insertBefore(document.createTextNode(text),btn.querySelector('.nav-count'));};
+ const navText=(id,text)=>{const btn=document.querySelector(`.navbtn[data-view="${id}"]`);if(!btn)return;const label=btn.querySelector('.nav-label');if(label){label.textContent=text;return;}const node=[...btn.childNodes].find(x=>x.nodeType===Node.TEXT_NODE&&x.textContent.trim());if(node)node.textContent=text;else btn.insertBefore(document.createTextNode(text),btn.querySelector('.nav-count'));};
  navText('orders','Роботи');navText('finance','Аналітика');
  const oldWorkedNav=document.querySelector('.navbtn[data-view="worked"]');
  const oldStatNav=document.querySelector('.navbtn[data-view="statistics"]');
@@ -3950,7 +3951,7 @@ privateButton.addEventListener('click',()=>scheduleDraft(true).catch(()=>{}));
  }
  window.tbpTrashOrder=moveToTrash;window.deleteOrder=moveToTrash;
  const nav=$('sidebar')?.querySelector('.nav');
- const b=document.createElement('button');b.className='navbtn tbp-trash-nav';b.type='button';b.innerHTML='<span aria-hidden="true">▤</span> Кошик <span class="tbp-trash-count" id="tbpTrashCount">0</span>';
+ const b=document.createElement('button');b.className='navbtn tbp-trash-nav';b.type='button';b.innerHTML='<span aria-hidden="true">▤</span><span class="nav-label">Кошик</span><span class="tbp-trash-count" id="tbpTrashCount">0</span>';
  nav?.appendChild(b);
  const trashPage=document.createElement('section');trashPage.className='view';trashPage.id='tbpTrashPage';trashPage.innerHTML='<div class="page-head"><div><h1>Видалені замовлення</h1></div><div class="head-actions"><button id="tbpTrashRefresh" class="btn secondary" type="button">↻ Оновити</button></div></div><div class="tbp-trash-list" id="tbpTrashList"><div class="empty-mini">Завантаження…</div></div>';
  $('view-orders')?.parentElement?.appendChild(trashPage);
@@ -4122,7 +4123,7 @@ input::placeholder,textarea::placeholder{opacity:1!important;color:#b2cab9!impor
  const trashSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M9 6.5V4.8a1.3 1.3 0 0 1 1.3-1.3h3.4A1.3 1.3 0 0 1 15 4.8v1.7M6.2 6.6l.7 12a2 2 0 0 0 2 1.9h6.2a2 2 0 0 0 2-1.9l.7-12M10 10v6M14 10v6"/></svg>';
  // Render icons without changing accessible names or the existing confirmation logic.
  const nav=document.querySelector('.tbp-trash-nav');
- if(nav){nav.innerHTML=trashSVG+'<span class="tbp-trash-count" id="tbpTrashCount">0</span>';nav.setAttribute('aria-label','Видалені замовлення');nav.title='Видалені замовлення';}
+ if(nav){nav.innerHTML=trashSVG+'<span class="nav-label">Кошик</span><span class="tbp-trash-count" id="tbpTrashCount">0</span>';nav.setAttribute('aria-label','Кошик');nav.title='Видалені замовлення та клієнти';}
  const drawerTrash=$('tbpTrashWorkBtn');if(drawerTrash){drawerTrash.innerHTML=trashSVG;drawerTrash.setAttribute('aria-label','Видалити замовлення');drawerTrash.title='До видалених на 30 днів'}
  const tableObserver=new MutationObserver(()=>document.querySelectorAll('[data-trash-order]').forEach(b=>{if(b.dataset.tbpIcon)return;b.dataset.tbpIcon='1';b.innerHTML=trashSVG;b.title='До видалених на 30 днів';b.setAttribute('aria-label','Видалити замовлення')}));
  tableObserver.observe($('view-orders')||document.body,{childList:true,subtree:true});
@@ -5448,6 +5449,18 @@ html,body{
   #view-orders #workedCards .tbp-work-v4 .tbp-wr-dates>div{padding:8px!important}
   #view-orders #workedCards .tbp-work-v4 .tbp-wr-foot strong{font-size:17px!important}
 }
+</style>
+
+
+<style id="tbp-sidebar-alignment-fix">
+#sidebar{overflow-y:auto;overscroll-behavior:contain}
+#sidebar .nav{flex-shrink:0}
+#sidebar .navbtn{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center!important;justify-content:initial!important;column-gap:12px!important;min-height:48px!important;padding:10px 12px!important;margin:0!important;line-height:1.25;text-align:left!important}
+#sidebar .navbtn[hidden]{display:none!important}
+#sidebar .navbtn>svg{display:block;width:24px!important;height:24px!important;grid-column:1;justify-self:center;fill:none;stroke:var(--gold2)!important;stroke-width:1.7!important;stroke-linecap:round;stroke-linejoin:round}
+#sidebar .nav-label{grid-column:2;min-width:0;white-space:nowrap;align-self:center}
+#sidebar .navbtn>.nav-count,#sidebar .navbtn>.tbp-trash-count{grid-column:3;justify-self:end;align-self:center;min-width:24px;min-height:21px;padding:3px 7px;margin:0!important;text-align:center;line-height:15px;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+#sidebar .navbtn:focus-visible{outline:2px solid var(--gold2);outline-offset:-3px}
 </style>
 
 </body>
