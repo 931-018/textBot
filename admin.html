@@ -2171,8 +2171,8 @@ window.supabase={createClient};
      const boxes=[...dates.children];
      const privateText=boxes[0]?.querySelector('strong')?.textContent?.trim()||'';
      const clientText=boxes[1]?.querySelector('strong')?.textContent?.trim()||'';
-     const usePrivate=!!parseDeadlineValue(privateText);
-     const raw=usePrivate?privateText:clientText;
+     const usePrivate=false;
+     const raw=clientText;
      const meta=deadlineView(raw);if(!meta)return;
      const source=usePrivate?'Мій дедлайн':'Дедлайн клієнта';
      const meter=document.createElement('div');
@@ -2752,7 +2752,7 @@ window.supabase={createClient};
  // Currency/price in the single visible form are the private draft until explicitly published.
  const oldOpen=window.openWork;
  window.openWork=function(id){const res=oldOpen.apply(this,arguments);const o=orders.find(x=>x.id===id);if(!o)return res;
-  $('wPrivateDeadline').value=String(o.workDeadline||o.deadline||'').slice(0,10);
+  $('wPrivateDeadline').value=tbpISODate(o.deadline);
   if(o.privateQuoteAmount!==null&&o.privateQuoteAmount!==undefined){
    price.value=String(o.privateQuoteAmount);
    currency.value=o.privateQuoteCurrency||o.currency||'UAH';
@@ -3046,14 +3046,14 @@ window.supabase={createClient};
  const read=o=>o?.adminWorkspace||{data:{},closed:false};
  const effective=o=>{
    const d=read(o).data||{};
-   if(!Object.keys(d).length)return {...o};
+   if(!Object.keys(d).length)return {...o,workDeadline:tbpISODate(o.deadline)};
    return {...o,status:d.status||o.status,progress:d.progress==null?o.progress:Number(d.progress),
     price:d.price==null?o.price:Number(d.price),discount:d.discount==null?o.discount:Number(d.discount),
     currency:d.currency||o.currency,rate:d.rate==null?o.rate:Number(d.rate),
     payment:d.payment||o.payment,paidAmount:d.paidAmount==null?o.paidAmount:Number(d.paidAmount),
     bonusUsed:d.bonusUsed==null?o.bonusUsed:Number(d.bonusUsed),
     message:d.clientMessage===undefined?o.message:String(d.clientMessage),
-    workDeadline:tbpISODate(d.clientDeadline??d.workDeadline)||tbpISODate(o.deadline)};
+    workDeadline:tbpISODate(d.clientDeadline)||tbpISODate(o.deadline)};
  };
  function fmt(v,ccy){return typeof fmtMoney==='function'?fmtMoney(num(v),ccy||'UAH'):(num(v).toFixed(2)+' '+(ccy||'UAH'));}
  const amount=o=>Math.max(0,num(o.price)-num(o.discount)-num(o.bonusUsed)/(Number(o.rate)||1));
@@ -3144,7 +3144,7 @@ window.supabase={createClient};
    <th>ПІБ / замовлення</th><th>Тип роботи</th><th>Дедлайн</th><th>Ціна</th><th>Стан</th><th class="tbp-trash-col">Дія</th>
   </tr></thead><tbody>${list.map(o=>{
     const x=effective(o),state=stageInfo(o),internal=String(x.workDeadline||'').slice(0,10),client=String(o.deadline||'').slice(0,10);
-    const deadline=(internal&&internal!=='—'?internal:client),hasOther=internal&&client&&client!=='—'&&internal!==client;
+    const deadline=tbpISODate(client),hasOther=!!internal&&internal!==deadline;
     const amt=x.price==null?null:num(x.price)-num(x.discount),net=amt==null?null:Math.max(0,amt);
     const amountText=x.price==null||(!num(x.price)&&!num(x.discount))?'Не встановлено':fmt(net,x.currency);
     const privately=!!Object.keys(read(o).data||{}).length;
@@ -3152,7 +3152,7 @@ window.supabase={createClient};
     return `<tr class="tbp-all-row" tabindex="0" role="button" data-order-id="${esc(o.id)}" aria-label="Відкрити замовлення ${esc(o.number)}">
      <td data-label="ПІБ"><strong>${esc(clientName(o))}</strong><small class="tbp-all-meta">${esc(o.number)}</small></td>
      <td data-label="Тип"><strong>${esc(o.type||'—')}</strong><small class="tbp-all-meta tbp-all-trunc">${esc(o.topic||'')}</small></td>
-     <td data-label="Дедлайн"><strong>${esc(deadline&&deadline!=='—'?deadline:'Не задано')}</strong>${dueNote(o,deadline)}${hasOther?`<small class="tbp-all-meta">Клієнту: ${esc(client)}</small>`:''}</td>
+     <td data-label="Дедлайн"><strong>${esc(deadline&&deadline!=='—'?deadline:'Не задано')}</strong>${dueNote(o,deadline)}${hasOther?`<small class="tbp-all-meta tbp-all-draft">Неопубліковано: ${esc(internal)}</small>`:''}</td>
      <td data-label="Ціна"><strong class="tbp-all-money">${esc(amountText)}</strong>${privately?'<small class="tbp-all-meta tbp-all-draft">Внутрішня ціна</small>':''}</td>
      <td data-label="Стан"><span class="tbp-all-state ${state[1]}">${esc(state[0])}</span>${pay?`<small class="tbp-all-meta">${pay}</small>`:''}</td><td data-label="Дія"><button type="button" class="tbp-trash-row-btn" data-trash-order="${esc(o.id)}" aria-label="Видалити замовлення ${esc(o.number)}" title="До кошика на 30 днів">Кошик</button></td>
     </tr>`;
@@ -3184,7 +3184,7 @@ window.supabase={createClient};
         const priority=o=>bucket(o)==='working'?0:bucket(o)==='queued'?1:bucket(o)==='unpaid'?2:3;
         const d=priority(a)-priority(b);if(d)return d;
        }
-       const delta=dateNumber(effective(a).workDeadline||a.deadline)-dateNumber(effective(b).workDeadline||b.deadline);
+       const delta=dateNumber(a.deadline)-dateNumber(b.deadline);
        if(delta)return delta;
        const created=dateNumber(b.createdAt)-dateNumber(a.createdAt);
        return created||String(a.number).localeCompare(String(b.number));
@@ -3228,7 +3228,7 @@ window.supabase={createClient};
  const oldOpen=window.openWork;
  window.openWork=openWork=function(id){const result=oldOpen(id);const o=orders.find(x=>x.id===id);if(!o)return result;
    const x=effective(o),w=read(o),data=w.data||{};
-   $('wPrivateDeadline').value=tbpISODate(data.clientDeadline??data.workDeadline)||tbpISODate(o.deadline);
+   $('wPrivateDeadline').value=tbpISODate(data.clientDeadline)||tbpISODate(o.deadline);
    priceField.value=String(x.price??0);currency.value=x.currency||'UAH';
    currency.dispatchEvent(new Event('change',{bubbles:true}));
    $('wRate').value=String(x.rate||1);
